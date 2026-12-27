@@ -2,8 +2,8 @@ name: AI Scout
 
 on:
   schedule:
-    - cron: "47 20 * * *"   # 8:47 PM every day...
-      timezone: "Asia/Kolkata"  # ...in Indian time
+    - cron: "27 8 * * *"        # 8:27 AM every day
+      timezone: "Asia/Kolkata"  # Indian time
   workflow_dispatch:         # adds a "Run workflow" button for testing
 
 permissions:
