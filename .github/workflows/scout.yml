@@ -1,0 +1,35 @@
+name: AI Scout
+
+on:
+  schedule:
+    - cron: "47 20 * * *"   # 8:47 PM every day...
+      timezone: "Asia/Kolkata"  # ...in Indian time
+  workflow_dispatch:         # adds a "Run workflow" button for testing
+
+permissions:
+  contents: write            # lets it save seen.json
+
+concurrency: ai-scout        # never two runs at once
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Send today's lesson
+        run: python3 scout.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Remember the repos that were sent
+        run: |
+          git config user.name "ai-scout"
+          git config user.email "ai-scout@users.noreply.github.com"
+          git add seen.json
+          git commit -m "Update seen repos"
+          git push
