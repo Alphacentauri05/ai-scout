@@ -112,18 +112,21 @@ def pick_topic(today):
 
 
 def find_repos(topic, page, seen):
-    """Return up to 5 repos I haven't been sent. If a page is all old, try the next one."""
+    """Return up to 5 repos I haven't been sent, turning pages until there are enough."""
     search = topic + " in:name,description created:>2026-01-01 stars:>30"
-    for p in range(page, page + 3):
+    new = []
+    for p in range(page, page + 10):
         query = urllib.parse.urlencode({"q": search, "sort": "stars", "per_page": 5, "page": p})
         items = json.loads(fetch("https://api.github.com/search/repositories?" + query, github_headers()))["items"]
-        new = [
-            {"name": r["full_name"], "about": r["description"], "stars": r["stargazers_count"], "link": r["html_url"]}
-            for r in items if r["html_url"] not in seen
-        ]
-        if new:
-            return new
-    return []
+        if not items:
+            break   # no more results for this topic
+        for r in items:
+            if r["html_url"] not in seen and r["html_url"] not in [n["link"] for n in new]:
+                new.append({"name": r["full_name"], "about": r["description"],
+                            "stars": r["stargazers_count"], "link": r["html_url"]})
+        if len(new) >= 5:
+            break
+    return new[:5]
 
 
 def read_readme(name):
