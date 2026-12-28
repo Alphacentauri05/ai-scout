@@ -33,6 +33,7 @@ START = date(2026, 12, 27)
 IST = timezone(timedelta(hours=5, minutes=30))
 MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview"]  # tried in this order
 SEEN_FILE = Path(__file__).with_name("seen.json")        # the "Remove Duplicates" memory
+LAST_SENT_FILE = Path(__file__).with_name("last_sent.txt")  # day of the last scheduled email
 
 PROMPT = """You are my AI mentor. Each day you teach me one area of AI through a real project.
 I am a CS student who wants to understand ideas deeply, not collect links.
@@ -178,8 +179,16 @@ def main():
     if missing:
         sys.exit("Missing secrets: " + ", ".join(missing))
 
+    # The schedule has backup times, so stop if today's scheduled email already went out.
+    # The "Run workflow" button is never blocked.
+    today = datetime.now(IST).date()
+    scheduled = os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+    if scheduled and LAST_SENT_FILE.exists() and LAST_SENT_FILE.read_text().strip() == str(today):
+        print("Today's scheduled email was already sent.")
+        return
+
     seen = json.loads(SEEN_FILE.read_text()) if SEEN_FILE.exists() else []
-    topic, page = pick_topic(datetime.now(IST).date())
+    topic, page = pick_topic(today)
     title = topic.replace('"', "")
     print(f"Topic: {title} (page {page})")
 
@@ -195,6 +204,8 @@ def main():
 
     # Remember these repos only after the email has really gone out
     SEEN_FILE.write_text(json.dumps(seen + [r["link"] for r in repos], indent=2) + "\n")
+    if scheduled:
+        LAST_SENT_FILE.write_text(str(today) + "\n")
     print("Email sent.")
 
 

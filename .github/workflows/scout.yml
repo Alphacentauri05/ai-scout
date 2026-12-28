@@ -2,8 +2,14 @@ name: AI Scout
 
 on:
   schedule:
-    - cron: "27 8 * * *"        # 8:27 AM every day
-      timezone: "Asia/Kolkata"  # Indian time
+    # GitHub can start late or skip a run, so there are 3 chances each morning.
+    # scout.py sends only one scheduled email a day, whichever starts first.
+    - cron: "57 5 * * *"        # 5:57 AM
+      timezone: "Asia/Kolkata"
+    - cron: "12 7 * * *"        # 7:12 AM
+      timezone: "Asia/Kolkata"
+    - cron: "27 8 * * *"        # 8:27 AM
+      timezone: "Asia/Kolkata"
   workflow_dispatch:         # adds a "Run workflow" button for testing
 
 permissions:
@@ -17,6 +23,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main              # always use the newest seen.json
 
       - name: Send today's lesson
         run: python3 scout.py
@@ -30,6 +38,7 @@ jobs:
         run: |
           git config user.name "ai-scout"
           git config user.email "ai-scout@users.noreply.github.com"
-          git add seen.json
+          git add --all
+          git diff --cached --quiet && exit 0   # nothing was sent, nothing to save
           git commit -m "Update seen repos"
           git push
