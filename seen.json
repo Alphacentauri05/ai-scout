@@ -8,5 +8,10 @@
   "https://github.com/ashhart/TensorFold",
   "https://github.com/datawhalechina/zero-to-sglang",
   "https://github.com/opensetlabs/openset-llm",
-  "https://github.com/elizabetht/100-days-of-inference"
+  "https://github.com/elizabetht/100-days-of-inference",
+  "https://github.com/open-compress/claw-compactor",
+  "https://github.com/0xSero/turboquant",
+  "https://github.com/1CatAI/1CatRT",
+  "https://github.com/RunanywhereAI/trnrt",
+  "https://github.com/patchy631/time-to-first-token"
 ]
