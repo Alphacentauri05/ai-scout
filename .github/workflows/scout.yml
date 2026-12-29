@@ -2,14 +2,11 @@ name: AI Scout
 
 on:
   schedule:
-    # GitHub can start late or skip a run, so there are 3 chances each morning.
-    # scout.py sends only one scheduled email a day, whichever starts first.
-    - cron: "57 5 * * *"        # 5:57 AM
-      timezone: "Asia/Kolkata"
-    - cron: "12 7 * * *"        # 7:12 AM
-      timezone: "Asia/Kolkata"
-    - cron: "27 8 * * *"        # 8:27 AM
-      timezone: "Asia/Kolkata"
+    # GitHub cron times are always UTC. These convert to 5:57, 7:12, and 8:27 AM IST.
+    # GitHub may start a cron run late or skip it, so the backup times provide retries.
+    - cron: "27 0 * * *"
+    - cron: "42 1 * * *"
+    - cron: "57 2 * * *"
   workflow_dispatch:         # adds a "Run workflow" button for testing
 
 permissions:
